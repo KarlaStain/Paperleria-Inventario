@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Papelería - Inventario</title>
+<style>
+:root{--acento:#d9662b;--acento2:#b9521e;--fondo:#faf7f2;--borde:#e6dfd3;--texto:#2b2926;--gris:#7a746b;--rojo:#c0392b;--verde:#4a9d6a}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;background:var(--fondo);color:var(--texto)}
+
+/* ---------- Encabezado ---------- */
+.top{background:#fff;border-bottom:1px solid var(--borde);padding:0 22px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;min-height:58px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px}
+.brand i{font-style:normal;background:var(--acento);color:#fff;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
+#nav{display:flex;gap:2px;flex:1}
+#nav button{background:none;color:var(--gris);border:0;border-bottom:3px solid transparent;border-radius:0;padding:18px 14px 15px;font-size:14px;margin:0}
+#nav button:hover{color:var(--texto);background:none}
+#nav button.activa{color:var(--acento);border-bottom-color:var(--acento);font-weight:600}
+.usr{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--gris)}
+.usr b{color:var(--texto)}
+.punto{width:9px;height:9px;border-radius:50%;background:#c9c3b8;display:inline-block}
+.punto.on{background:var(--verde)}
+
+main{max-width:1020px;margin:22px auto;padding:0 14px}
+.card{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:18px;margin-bottom:16px}
+h2{font-size:19px;margin:0}
+.sub{color:var(--gris);font-size:13px;margin:4px 0 14px}
+.chico{font-size:12px;color:var(--gris)}
+
+/* ---------- Controles ---------- */
+button{background:var(--acento);color:#fff;border:1px solid var(--acento);border-radius:7px;padding:6px 12px;cursor:pointer;margin:2px;font-size:13px;font-family:inherit;font-weight:500}
+button:hover{background:var(--acento2);border-color:var(--acento2)}
+button.sec{background:#fff;color:var(--texto);border-color:#d6cfc2}
+button.sec:hover{background:#f4efe6;border-color:#d6cfc2}
+button.peligro{background:#fff;color:var(--rojo);border-color:#e8c2bc}
+button.peligro:hover{background:#fcf0ee;border-color:#e8c2bc}
+.top .usr button{background:#fff;color:var(--texto);border-color:#d6cfc2}
+input,select{display:block;width:100%;padding:9px 11px;margin:3px 0 12px;border:1px solid #d6cfc2;border-radius:7px;font-size:14px;font-family:inherit;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--acento);box-shadow:0 0 0 3px #d9662b22}
+label{font-size:13px;color:var(--gris)}
+
+/* ---------- Campo de contraseña con Mostrar/Ocultar ---------- */
+.pw{position:relative}
+.pw input{padding-right:84px}
+.pw input::-ms-reveal,.pw input::-ms-clear{display:none}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0;padding:3px 9px;font-size:12px;background:none;color:var(--gris);border:0}
+.pw button:hover{background:none;color:var(--texto)}
+
+/* ---------- Productos ---------- */
+.cabeza{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.cabeza input{margin:0;width:230px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:#fff;border:1px solid var(--borde);border-radius:999px;padding:5px 13px;font-size:13px;color:var(--gris)}
+.chip b{color:var(--texto)}
+.chip.rojo{border-color:#e8c2bc;background:#fcf0ee;color:var(--rojo)}
+.chip.rojo b{color:var(--rojo)}
+.alerta{background:#fcf0ee;border:1px solid #e8c2bc;color:#8a2c20;border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px}
+.prod{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:16px;display:flex;flex-direction:column}
+.prod.bajo{border-color:#e8c2bc}
+.prod .cat{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--gris)}
+.prod h4{margin:4px 0 6px;font-size:16px;line-height:1.25}
+.prod .precio{font-size:22px;font-weight:700;color:var(--acento);margin-bottom:12px}
+.prod .stock{display:flex;justify-content:space-between;font-size:13px;color:var(--gris);margin-bottom:5px}
+.prod .stock b{color:var(--texto);font-size:15px}
+.prod.bajo .stock b{color:var(--rojo)}
+.barra{height:6px;background:#efe9de;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.barra i{display:block;height:100%;background:var(--verde);border-radius:99px}
+.prod.bajo .barra i{background:var(--rojo)}
+.prod .btns{margin-top:auto;display:flex;flex-wrap:wrap;gap:2px}
+.prod .btns button{margin:0}
+.vacio{text-align:center;color:var(--gris);padding:30px;grid-column:1/-1}
+
+/* ---------- Tablas ---------- */
+table{border-collapse:collapse;width:100%;margin-top:6px}
+th,td{padding:10px;text-align:left;font-size:14px;border-bottom:1px solid var(--borde)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--gris);font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+.num{text-align:right}
+.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#f1ebe0;color:var(--texto)}
+.tag.ent{background:#e3f2e8;color:#2d6b45}
+.tag.sal{background:#fbe9de;color:#a24a1c}
+.fila{display:grid;grid-template-columns:2fr 2fr 1fr auto;gap:10px;align-items:end}
+.fila.cat{grid-template-columns:2fr 3fr auto}
+.fila input,.fila select{margin-bottom:0}
+@media(max-width:700px){.fila,.fila.cat{grid-template-columns:1fr}.cabeza input{width:100%}}
+
+/* ---------- Avisos ---------- */
+#msg{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;max-width:92vw;padding:11px 18px;border-radius:9px;font-size:14px;box-shadow:0 4px 16px #0002}
+#msg.ok{background:#e3f2e8;color:#2d6b45;border:1px solid #bfdfca}
+#msg.err{background:#fcf0ee;color:#8a2c20;border:1px solid #e8c2bc}
+#toast{position:fixed;right:16px;bottom:16px;background:#2b2926;color:#fff;padding:11px 15px;border-radius:9px;font-size:14px;max-width:310px;z-index:20}
+#toast.rojo{background:var(--rojo)}
+
+/* ---------- Login y formulario ---------- */
+.auth{max-width:350px;margin:60px auto;text-align:center;padding:30px 26px}
+.auth .marca{width:50px;height:50px;border-radius:13px;background:var(--acento);color:#fff;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.auth input{text-align:left}
+.auth > button{width:100%;padding:9px;font-size:14px;margin:2px 0}
+#modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(43,41,38,.45);z-index:15}
+#modal .card{width:410px;max-width:94vw;margin:28px auto;max-height:90vh;overflow:auto}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><i>P</i>Papelería</div>
+  <div id="nav"></div>
+  <div class="usr" id="usr" hidden>
+    <span class="punto" id="punto" title="Actualización en vivo"></span>
+    <span><b id="usrCorreo"></b> · <span id="usrRol"></span></span>
+    <button onclick="salir()">Salir</button>
+  </div>
+</header>
+
+<div id="msg" hidden></div>
+<div id="toast" hidden></div>
+
+<main>
+  <!-- LOGIN -->
+  <div id="login" class="card auth">
+    <div class="marca">P</div>
+    <h2>Bienvenido</h2>
+    <p class="sub">Inicia sesión para ver el inventario</p>
+    <input id="correo" placeholder="Correo">
+    <div class="pw"><input id="pass" type="password" placeholder="Contraseña" onkeydown="if(event.key==='Enter')entrar()"><button type="button" onclick="verPass('pass')">Mostrar</button></div>
+    <button onclick="entrar()">Entrar</button>
+  </div>
+
+  <!-- APP -->
+  <div id="vApp" hidden>
+
+    <!-- PRODUCTOS -->
+    <div id="pProd">
+      <div class="cabeza">
+        <h2>Productos</h2>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <input id="buscar" placeholder="Buscar producto o categoría..." oninput="pintar()">
+          <span id="admBtns"></span>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="alerta" class="alerta" hidden></div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <!-- CATEGORÍAS (solo Admin) -->
+    <div id="pCat" hidden>
+      <div class="card">
+        <h2 id="cTitulo">Nueva categoría</h2>
+        <p class="sub">Las categorías sirven para organizar los productos.</p>
+        <div class="fila cat">
+          <div><label>Nombre</label><input id="cNombre" maxlength="100" onkeydown="if(event.key==='Enter')guardarCategoria()"></div>
+          <div><label>Descripción (opcional)</label><input id="cDesc" onkeydown="if(event.key==='Enter')guardarCategoria()"></div>
+          <div><button id="cBtn" onclick="guardarCategoria()">Crear</button><button id="cCancel" class="sec" onclick="cancelarCategoria()" hidden>Cancelar</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Categorías registradas</h2>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Descripción</th><th class="num">Productos</th><th>Acciones</th></tr></thead>
+          <tbody id="tbC"></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL (Admin y Almacenista) -->
+    <div id="pHist" hidden>
+      <div class="card">
+        <h2>Historial de movimientos</h2>
+        <p class="sub">Entradas, salidas y ajustes. Cada uno actualiza el stock con el trigger de Neon.</p>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th class="num">Cantidad</th><th>Motivo</th></tr></thead>
+          <tbody id="tbH"></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- USUARIOS (solo Admin) -->
+    <div id="pUsr" hidden>
+      <div class="card">
+        <h2>Nuevo usuario</h2>
+        <p class="sub">Solo el Admin puede crear y eliminar cuentas.</p>
+        <div class="fila">
+          <div><label>Correo</label><input id="uCorreo"></div>
+          <div><label>Contraseña (mínimo 8)</label><div class="pw"><input id="uPass" type="password"><button type="button" onclick="verPass('uPass')">Mostrar</button></div></div>
+          <div><label>Rol</label>
+            <select id="uRol">
+              <option value="VENDEDOR">Vendedor</option>
+              <option value="ALMACENISTA">Almacenista</option>
+              <option value="ADMIN">Admin</option>
+            </select>
+          </div>
+          <div><button onclick="crearUsuario()">Crear</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Usuarios registrados</h2>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>ID</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Creado</th><th>Acciones</th></tr></thead>
+          <tbody id="tbU"></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- FORMULARIO DE PRODUCTO -->
+<div id="modal" hidden>
+  <div class="card">
+    <h2 id="mTitulo" style="margin-bottom:14px">Producto</h2>
+    <label>Nombre</label><input id="fNombre" maxlength="150">
+    <label>Código de barras</label><input id="fCodigo" maxlength="50">
+    <label>Descripción</label><input id="fDesc">
+    <label>Categoría</label><select id="fCat"></select>
+    <label>Proveedor</label><select id="fProv"></select>
+    <label>Precio de compra</label><input id="fPC" type="number" step="0.01" min="0">
+    <label>Precio de venta</label><input id="fPV" type="number" step="0.01" min="0">
+    <label>Stock mínimo</label><input id="fMin" type="number" min="0">
+    <button onclick="guardar()">Guardar</button>
+    <button class="sec" onclick="$('modal').hidden=true">Cancelar</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let ses = JSON.parse(sessionStorage.getItem('ses') || 'null');
+let prods = [], cats = [], provs = [], usrs = [], editId = null, editCat = null, tab = 'prod', hub = null, toastT = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const err = d => (d && d.errores && d.errores.join(' ')) || (d && d.error) || 'Ocurrió un error';
+// Neon guarda las horas en UTC: se muestran en la hora local del navegador
+const fecha = s => s ? new Date(s + 'Z').toLocaleString('es-MX') : '-';
+
+/* ---------- Mostrar / ocultar contraseña ---------- */
+function verPass(id) {
+  const i = $(id);
+  const mostrar = i.type === 'password';
+  i.type = mostrar ? 'text' : 'password';
+  i.parentElement.querySelector('button').textContent = mostrar ? 'Ocultar' : 'Mostrar';
+}
+
+function ocultarPass(id) {
+  const i = $(id);
+  i.type = 'password';
+  i.parentElement.querySelector('button').textContent = 'Mostrar';
+}
+
+function aviso(t, ok) {
+  const m = $('msg');
+  m.textContent = t; m.className = ok ? 'ok' : 'err'; m.hidden = !t;
+  if (t) setTimeout(() => m.hidden = true, 5000);
+}
+
+function toast(t, rojo) {
+  const e = $('toast');
+  e.textContent = t; e.className = rojo ? 'rojo' : ''; e.hidden = false;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => e.hidden = true, 4500);
+}
+
+async function api(ruta, met = 'GET', cuerpo) {
+  const h = {};
+  if (ses) h.Authorization = 'Bearer ' + ses.token;
+  if (cuerpo) h['Content-Type'] = 'application/json';
+  const r = await fetch(ruta, { method: met, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+  if (r.status === 401 && ruta !== '/auth/login') salir();
+  return { ok: r.ok, status: r.status, data: await r.json().catch(() => null) };
+}
+
+/* ---------- Sesión ---------- */
+async function entrar() {
+  const r = await api('/auth/login', 'POST', { correo: $('correo').value, password: $('pass').value });
+  if (!r.ok) return aviso(err(r.data), false);
+  ses = r.data;
+  sessionStorage.setItem('ses', JSON.stringify(ses));
+  $('pass').value = ''; ocultarPass('pass');
+  iniciar();
+}
+
+function salir() {
+  if (hub) { hub.stop(); hub = null; }
+  $('punto').className = 'punto';
+  cancelarCategoria();
+  ses = null;
+  sessionStorage.removeItem('ses');
+  $('login').hidden = false;
+  $('vApp').hidden = true; $('usr').hidden = true; $('nav').innerHTML = '';
+}
+
+async function iniciar() {
+  if (!ses) return;
+  $('login').hidden = true;
+  $('vApp').hidden = false; $('usr').hidden = false;
+  $('usrCorreo').textContent = ses.correo;
+  $('usrRol').textContent = ses.rol;
+  $('admBtns').innerHTML = ses.rol === 'ADMIN'
+    ? '<button onclick="abrir()">+ Nuevo</button><button class="sec" onclick="pdf()">PDF</button>' : '';
+  tab = 'prod';
+  mostrarTab();
+  await cargar();
+  conectarHub();
+}
+
+async function cargar() {
+  if (!ses) return;
+  const [a, b, c] = await Promise.all([api('/productos'), api('/categorias'), api('/proveedores')]);
+  prods = Array.isArray(a.data) ? a.data : [];
+  cats = Array.isArray(b.data) ? b.data : [];
+  provs = Array.isArray(c.data) ? c.data : [];
+  pintar();
+  if (tab === 'cat') verCategorias();
+  if (tab === 'hist') verHistorial();
+  if (tab === 'usr') verUsuarios();
+}
+
+/* ---------- Menú ---------- */
+function pintarNav() {
+  const t = [['prod', 'Productos']];
+  if (ses.rol === 'ADMIN') t.push(['cat', 'Categorías']);
+  if (ses.rol === 'ADMIN' || ses.rol === 'ALMACENISTA') t.push(['hist', 'Historial']);
+  if (ses.rol === 'ADMIN') t.push(['usr', 'Usuarios']);
+  $('nav').innerHTML = t.map(([k, n]) =>
+    `<button class="${tab === k ? 'activa' : ''}" onclick="ir('${k}')">${n}</button>`).join('');
+}
+
+function mostrarTab() {
+  const ids = { prod: 'pProd', cat: 'pCat', hist: 'pHist', usr: 'pUsr' };
+  for (const k in ids) $(ids[k]).hidden = k !== tab;
+  pintarNav();
+}
+
+function ir(t) {
+  tab = t;
+  mostrarTab();
+  if (t === 'cat') verCategorias();
+  if (t === 'hist') verHistorial();
+  if (t === 'usr') verUsuarios();
+}
+
+/* ---------- Productos (tarjetas) ---------- */
+function pintar() {
+  const rol = ses.rol;
+  const adm = rol === 'ADMIN';
+  const puedeVender = adm || rol === 'VENDEDOR';
+  const puedeEntrada = adm || rol === 'ALMACENISTA';
+
+  const bajos = prods.filter(p => p.stockActual <= p.stockMinimo);
+  const unid = prods.reduce((s, p) => s + p.stockActual, 0);
+  $('chips').innerHTML =
+    `<span class="chip"><b>${prods.length}</b> productos</span>
+     <span class="chip"><b>${unid}</b> unidades en stock</span>
+     <span class="chip ${bajos.length ? 'rojo' : ''}"><b>${bajos.length}</b> con stock bajo</span>`;
+  $('alerta').hidden = !bajos.length;
+  $('alerta').innerHTML = '<b>Stock bajo:</b> ' + bajos.map(p => esc(p.nombre) + ' (' + p.stockActual + '/' + p.stockMinimo + ')').join(', ');
+
+  const q = ($('buscar').value || '').trim().toLowerCase();
+  const lista = prods.filter(p => !q || (p.nombre + ' ' + (p.categoria || '')).toLowerCase().includes(q));
+
+  if (!lista.length) {
+    $('grid').innerHTML = '<div class="vacio">' + (prods.length ? 'Ningún producto coincide con la búsqueda.' : 'No hay productos registrados.') + '</div>';
+    return;
+  }
+  $('grid').innerHTML = lista.map(p => {
+    const bajo = p.stockActual <= p.stockMinimo;
+    const pct = Math.min(100, Math.round(p.stockActual / Math.max(p.stockMinimo * 3, 1) * 100));
+    const botones =
+      (puedeVender ? `<button onclick="mover(${p.idProducto},'SALIDA')">Vender</button>` : '') +
+      (puedeEntrada ? `<button class="sec" onclick="mover(${p.idProducto},'ENTRADA')">Entrada</button>
+                       <button class="sec" onclick="mover(${p.idProducto},'AJUSTE')">Ajuste</button>` : '') +
+      (adm ? `<button class="sec" onclick="abrir(${p.idProducto})">Editar</button>
+              <button class="peligro" onclick="borrar(${p.idProducto})">Borrar</button>` : '');
+    return `<div class="prod ${bajo ? 'bajo' : ''}">
+      <div class="cat">${esc(p.categoria) || 'Sin categoría'}</div>
+      <h4>${esc(p.nombre)}</h4>
+      <div class="precio">$${Number(p.precioVenta).toFixed(2)}</div>
+      <div class="stock"><span>Stock <b>${p.stockActual}</b></span><span>mínimo ${p.stockMinimo}</span></div>
+      <div class="barra"><i style="width:${pct}%"></i></div>
+      ${botones ? `<div class="btns">${botones}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function mover(id, tipo) {
+  const txt = { SALIDA: 'Cantidad a vender', ENTRADA: 'Cantidad que entra', AJUSTE: 'Nuevo stock total (mayor a 0)' }[tipo];
+  const n = parseInt(prompt(txt), 10);
+  if (!n || n <= 0) return;
+  const r = await api('/movimientos', 'POST', {
+    idProducto: id, tipoMovimiento: tipo, cantidad: n,
+    motivo: tipo === 'SALIDA' ? 'Venta en mostrador' : 'Registro desde la interfaz'
+  });
+  aviso(r.ok ? 'Listo. Stock actual: ' + r.data.stockActual : err(r.data), r.ok);
+  if (r.ok) cargar();
+}
+
+function abrir(id) {
+  editId = id || null;
+  const p = prods.find(x => x.idProducto === id) || {};
+  $('mTitulo').textContent = editId ? 'Editar producto' : 'Nuevo producto';
+  $('fNombre').value = p.nombre || ''; $('fCodigo').value = p.codigoBarras || ''; $('fDesc').value = p.descripcion || '';
+  $('fPC').value = p.precioCompra ?? ''; $('fPV').value = p.precioVenta ?? ''; $('fMin').value = p.stockMinimo ?? 5;
+  $('fCat').innerHTML = '<option value="">(ninguna)</option>' + cats.map(c => `<option value="${c.idCategoria}">${esc(c.nombre)}</option>`).join('');
+  $('fProv').innerHTML = '<option value="">(ninguno)</option>' + provs.map(c => `<option value="${c.idProveedor}">${esc(c.nombreEmpresa)}</option>`).join('');
+  $('fCat').value = (cats.find(c => c.nombre === p.categoria) || {}).idCategoria ?? '';
+  $('fProv').value = (provs.find(c => c.nombreEmpresa === p.proveedor) || {}).idProveedor ?? '';
+  $('modal').hidden = false;
+}
+
+async function guardar() {
+  const num = v => v === '' ? 0 : Number(v);
+  const cuerpo = {
+    nombre: $('fNombre').value, codigoBarras: $('fCodigo').value || null, descripcion: $('fDesc').value || null,
+    idCategoria: $('fCat').value ? +$('fCat').value : null, idProveedor: $('fProv').value ? +$('fProv').value : null,
+    precioCompra: num($('fPC').value), precioVenta: num($('fPV').value), stockMinimo: num($('fMin').value)
+  };
+  const r = await api(editId ? '/productos/' + editId : '/productos', editId ? 'PUT' : 'POST', cuerpo);
+  aviso(r.ok ? r.data.mensaje : err(r.data), r.ok);
+  if (r.ok) { $('modal').hidden = true; cargar(); }
+}
+
+async function borrar(id) {
+  if (!confirm('¿Borrar este producto? También se borra su historial de movimientos.')) return;
+  const r = await api('/productos/' + id, 'DELETE');
+  aviso(r.ok ? r.data.mensaje : err(r.data), r.ok);
+  if (r.ok) cargar();
+}
+
+async function pdf() {
+  const r = await fetch('/reportes/inventario', { headers: { Authorization: 'Bearer ' + ses.token } });
+  if (!r.ok) return aviso('No se pudo generar el PDF', false);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(await r.blob());
+  a.download = 'reporte_inventario.pdf';
+  a.click();
+}
+
+/* ---------- Categorías (Admin) ---------- */
+function verCategorias() {
+  $('tbC').innerHTML = cats.length ? cats.map(c => {
+    const n = prods.filter(p => p.categoria === c.nombre).length;
+    return `<tr>
+      <td>${c.idCategoria}</td><td><b>${esc(c.nombre)}</b></td><td>${esc(c.descripcion) || '-'}</td>
+      <td class="num">${n}</td>
+      <td><button class="sec" onclick="editarCategoria(${c.idCategoria})">Editar</button>
+          <button class="peligro" onclick="eliminarCategoria(${c.idCategoria})">Eliminar</button></td></tr>`;
+  }).join('') : '<tr><td colspan="5">Aún no hay categorías.</td></tr>';
+}
+
+function editarCategoria(id) {
+  const c = cats.find(x => x.idCategoria === id);
+  if (!c) return;
+  editCat = id;
+  $('cTitulo').textContent = 'Editar categoría';
+  $('cNombre').value = c.nombre;
+  $('cDesc').value = c.descripcion || '';
+  $('cBtn').textContent = 'Guardar cambios';
+  $('cCancel').hidden = false;
+  $('cNombre').focus();
+}
+
+function cancelarCategoria() {
+  editCat = null;
+  $('cTitulo').textContent = 'Nueva categoría';
+  $('cNombre').value = '';
+  $('cDesc').value = '';
+  $('cBtn').textContent = 'Crear';
+  $('cCancel').hidden = true;
+}
+
+async function guardarCategoria() {
+  const cuerpo = { nombre: $('cNombre').value, descripcion: $('cDesc').value.trim() || null };
+  const r = await api(editCat ? '/categorias/' + editCat : '/categorias', editCat ? 'PUT' : 'POST', cuerpo);
+  aviso(r.ok ? r.data.mensaje : err(r.data), r.ok);
+  if (r.ok) { cancelarCategoria(); await cargar(); }
+}
+
+async function eliminarCategoria(id) {
+  const c = cats.find(x => x.idCategoria === id);
+  if (!c) return;
+  const n = prods.filter(p => p.categoria === c.nombre).length;
+  const nota = n ? '\n\n' + n + ' producto(s) quedarán sin categoría.' : '';
+  if (!confirm('¿Eliminar la categoría "' + c.nombre + '"?' + nota)) return;
+  const r = await api('/categorias/' + id, 'DELETE');
+  aviso(r.ok ? r.data.mensaje : err(r.data), r.ok);
+  if (r.ok) { if (editCat === id) cancelarCategoria(); await cargar(); }
+}
+
+/* ---------- Historial (Admin y Almacenista) ---------- */
+async function verHistorial() {
+  const r = await api('/movimientos');
+  const l = Array.isArray(r.data) ? r.data : [];
+  const clase = { ENTRADA: 'ent', SALIDA: 'sal' };
+  $('tbH').innerHTML = l.length ? l.map(m => `<tr>
+    <td>${fecha(m.fechaMovimiento)}</td><td>${esc(m.producto)}</td>
+    <td><span class="tag ${clase[m.tipoMovimiento] || ''}">${esc(m.tipoMovimiento)}</span></td>
+    <td class="num">${m.cantidad}</td><td>${esc(m.motivo) || '-'}</td></tr>`).join('')
+    : '<tr><td colspan="5">Aún no hay movimientos.</td></tr>';
+}
+
+/* ---------- Usuarios (Admin) ---------- */
+async function verUsuarios() {
+  const r = await api('/usuarios');
+  usrs = Array.isArray(r.data) ? r.data : [];
+  $('tbU').innerHTML = usrs.map(u => `<tr>
+    <td>${u.idUsuario}</td><td>${esc(u.correo)}</td><td><span class="tag">${esc(u.rol)}</span></td>
+    <td>${u.activo ? 'Activo' : 'Inactivo'}</td><td>${fecha(u.fechaCreacion)}</td>
+    <td>${u.correo === ses.correo
+      ? '<span class="chico">(tu cuenta)</span>'
+      : `<button class="peligro" onclick="eliminarUsuario(${u.idUsuario})">Eliminar</button>`}</td></tr>`).join('');
+}
+
+async function crearUsuario() {
+  const r = await api('/usuarios', 'POST', { correo: $('uCorreo').value, password: $('uPass').value, rol: $('uRol').value });
+  aviso(r.ok ? 'Usuario creado: ' + r.data.correo : err(r.data), r.ok);
+  if (r.ok) { $('uCorreo').value = ''; $('uPass').value = ''; ocultarPass('uPass'); verUsuarios(); }
+}
+
+async function eliminarUsuario(id) {
+  const u = usrs.find(x => x.idUsuario === id);
+  if (!u || !confirm('¿Eliminar al usuario ' + u.correo + ' (' + u.rol + ')? Esta acción no se puede deshacer.')) return;
+  const r = await api('/usuarios/' + id, 'DELETE');
+  aviso(r.ok ? r.data.mensaje : err(r.data), r.ok);
+  if (r.ok) verUsuarios();
+}
+
+/* ---------- Tiempo real (SignalR / WebSocket) ---------- */
+async function conectarHub() {
+  if (hub || !ses || typeof signalR === 'undefined') return;
+  const h = new signalR.HubConnectionBuilder()
+    .withUrl('/hub', { accessTokenFactory: () => ses ? ses.token : '' })
+    .withAutomaticReconnect()
+    .build();
+  h.on('cambio', d => {
+    toast((d.bajo ? 'Stock bajo: ' : 'Cambio: ') + d.mensaje, d.bajo);
+    cargar();
+  });
+  h.onreconnecting(() => $('punto').className = 'punto');
+  h.onreconnected(() => { $('punto').className = 'punto on'; cargar(); });
+  h.onclose(() => $('punto').className = 'punto');
+  try { await h.start(); hub = h; $('punto').className = 'punto on'; } catch { hub = null; }
+}
+
+iniciar();
+</script>
+</body>
+</html>
